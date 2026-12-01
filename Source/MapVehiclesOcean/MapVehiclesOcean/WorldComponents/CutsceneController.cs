@@ -11,8 +11,8 @@ public class CutsceneController(World world) : WorldComponent(world)
 
 	private Action<float> CutsceneUpdate;
 	private Action OnCutsceneEnd;
-	private float startTime;
-	private float duration;
+	private float startTime = -1f;
+	private float duration = -1f;
 	
 	public void BeginCutscene(Action onCutsceneStart, Action<float> cutsceneUpdate, Action onCutsceneEnd, float _duration)
 	{
@@ -29,7 +29,7 @@ public class CutsceneController(World world) : WorldComponent(world)
 
 	public override void WorldComponentUpdate()
 	{
-		if (!cutsceneInProgress()) return;
+		if (!cutsceneInProgress() || startTime < 0f) return;
 		var elapsed = RealTime.LastRealTime - startTime;
 		if (elapsed >= duration)
 		{
