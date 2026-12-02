@@ -1,0 +1,27 @@
+<Solution>
+  <Configurations>
+    <BuildType Name="Debug" />
+    <BuildType Name="Dev" />
+    <BuildType Name="Release" />
+  </Configurations>
+  <Project Path="../../../VehicleMapFramework/Source/Test_NUnit/Test_NUnit.csproj">
+    <Build Solution="Debug|*" Project="false" />
+    <Build Solution="Release|*" Project="false" />
+  </Project>
+  <Project Path="../../../VehicleMapFramework/Source/Test_VehicleMapFramework/Test_VehicleMapFramework.csproj">
+    <Build Solution="Debug|*" Project="false" />
+    <Build Solution="Release|*" Project="false" />
+  </Project>
+  <Project Path="../../../VehicleMapFramework/Source/VehicleMapFramework/VehicleMapFramework.csproj" />
+  <Project Path="../../NanameWalls/Source/NANAMEWalls/NanameWalls/NanameWalls.csproj">
+    <BuildType Solution="Dev|*" Project="Release" />
+  </Project>
+  <Project Path="../Test_MapVehiclesOcean/Test_MapVehiclesOcean.csproj">
+    <Build Solution="Debug|*" Project="false" />
+    <Build Solution="Release|*" Project="false" />
+  </Project>
+  <Project Path="../VanillaFishingCompat/VanillaFishingCompat.csproj">
+    <BuildType Solution="Dev|*" Project="Debug" />
+  </Project>
+  <Project Path="MapVehiclesOcean/MapVehiclesOcean.csproj" />
+</Solution>
