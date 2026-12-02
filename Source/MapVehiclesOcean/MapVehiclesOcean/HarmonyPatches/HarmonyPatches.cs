@@ -1,4 +1,5 @@
 ﻿using System.Reflection.Emit;
+using System.Text;
 using HarmonyLib;
 using RimWorld;
 using RimWorld.Planet;
@@ -131,6 +132,30 @@ public static class Patch_ShipJob_Arrive_TryStart
 		return pocketMapParent?.sourceMap?.generatorDef == MVO_DefOf.MVO_MapGeneratorSea
 			? null
 			: pocketMapParent;
+	}
+}
+
+[HarmonyPatch(typeof(SettleInEmptyTileUtility), nameof(SettleInEmptyTileUtility.SettleCommand))]
+public static class Patch_SettleInEmptyTileUtility_SettleCommand
+{
+	[HarmonyInfix(typeof(TileFinder), nameof(TileFinder.IsValidTileForNewSettlement))]
+	public static void Postfix(PlanetTile tile, StringBuilder reason, bool forGravship, ref bool __result)
+	{
+		if (__result || forGravship || tile.Tile is not { WaterCovered: true })
+			return;
+
+		var biome = tile.Tile.PrimaryBiome;
+		var canBuildBase = biome.canBuildBase;
+		biome.canBuildBase = true;
+		reason?.Clear();
+		try
+		{
+			__result = TileFinder.IsValidTileForNewSettlement(tile, reason);
+		}
+		finally
+		{
+			biome.canBuildBase = canBuildBase;
+		}
 	}
 }
 
