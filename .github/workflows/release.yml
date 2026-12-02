@@ -15,6 +15,7 @@ jobs:
       WorkshopMods: |
         3014915404  # Vehicle Framework
         3426502333  # Vehicle Map Framework
+        1914064942  # Vanilla Fishing Expanded
       
     steps:
     - name: Checkout
@@ -75,14 +76,12 @@ jobs:
     
     - name: Restore Dependencies
       run: |
-        dotnet restore Source/MapVehiclesOcean/MapVehiclesOcean/MapVehiclesOcean.csproj
-        dotnet restore NanameWalls/Source/NANAMEWalls/NanameWalls/NanameWalls.csproj
+        dotnet restore Source/MapVehiclesOcean/MapVehiclesOcean.slnx
     
     - name: Build DLL
       run: |
         $workshopRoot = "$pwd/Steam/steamapps/workshop/content/294100"
-        dotnet build Source/MapVehiclesOcean/MapVehiclesOcean/MapVehiclesOcean.csproj --configuration Release --no-restore /p:CIBuild=true /p:SteamWorkshopRoot=$workshopRoot
-        dotnet build NanameWalls/Source/NANAMEWalls/NanameWalls/NanameWalls.csproj --configuration Release --no-restore /p:CIBuild=true /p:SteamWorkshopRoot=$workshopRoot
+        dotnet build Source/MapVehiclesOcean/MapVehiclesOcean.slnx --configuration Release --no-restore /p:CIBuild=true /p:SteamWorkshopRoot=$workshopRoot
     
     - name: Upload build artifacts
       uses: actions/upload-artifact@v7
