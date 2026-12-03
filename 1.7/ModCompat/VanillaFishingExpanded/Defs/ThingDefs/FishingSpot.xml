@@ -8,7 +8,6 @@
     <graphicData>
       <graphicClass>Graphic_Single</graphicClass>
       <texPath>UI/Overlays/InteractionCell</texPath>
-      <shaderType>MetaOverlay</shaderType>
     </graphicData>
     <tickerType>Rare</tickerType>
     <useHitPoints>false</useHitPoints>
