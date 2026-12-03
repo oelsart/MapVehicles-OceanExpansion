@@ -19,6 +19,10 @@
     </costList>
     <recipeMaker>
       <researchPrerequisite>MVO_Cannon</researchPrerequisite>
+      <recipeUsers Inherit="False">
+        <li>FueledSmithy</li>
+        <li>ElectricSmithy</li>
+      </recipeUsers>
     </recipeMaker>
   </ThingDef>
 
