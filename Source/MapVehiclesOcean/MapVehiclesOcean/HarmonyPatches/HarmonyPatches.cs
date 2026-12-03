@@ -39,7 +39,7 @@ public static class Patch_WaterBodyTracker_TryGetWaterBodyAt
 [HarmonyPatch(typeof(WaterBody), nameof(WaterBody.Size), MethodType.Getter)]
 public static class Patch_WaterBody_Size
 {
-  private const int OceanTileWaterSize = 1000;
+  private const int OceanTileWaterSize = 10000;
   
   public static void Postfix(Map ___map, ref int __result)
   {
