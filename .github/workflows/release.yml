@@ -76,12 +76,16 @@ jobs:
     
     - name: Restore Dependencies
       run: |
-        dotnet restore Source/MapVehiclesOcean/MapVehiclesOcean.slnx -p:CIBuild=true
+        dotnet restore Source/MapVehiclesOcean/MapVehiclesOcean/MapVehiclesOcean.csproj /p:CIBuild=true
+        dotnet restore Source/VanillaFishingCompat/VanillaFishingCompat.csproj /p:CIBuild=true
+        dotnet restore NanameWalls/Source/NANAMEWalls/NanameWalls/NanameWalls.csproj /p:CIBuild=true
     
     - name: Build DLL
       run: |
         $workshopRoot = "$pwd/Steam/steamapps/workshop/content/294100"
-        dotnet build Source/MapVehiclesOcean/MapVehiclesOcean.slnx --configuration Release --no-restore /p:CIBuild=true /p:SteamWorkshopRoot=$workshopRoot
+        dotnet build Source/MapVehiclesOcean/MapVehiclesOcean/MapVehiclesOcean.csproj --configuration Release --no-restore /p:CIBuild=true /p:SteamWorkshopRoot=$workshopRoot
+        dotnet build Source/VanillaFishingCompat/VanillaFishingCompat.csproj --configuration Release --no-restore /p:CIBuild=true /p:SteamWorkshopRoot=$workshopRoot
+        dotnet build NanameWalls/Source/NANAMEWalls/NanameWalls/NanameWalls.csproj --configuration Release --no-restore /p:CIBuild=true /p:SteamWorkshopRoot=$workshopRoot
     
     - name: Upload build artifacts
       uses: actions/upload-artifact@v7
