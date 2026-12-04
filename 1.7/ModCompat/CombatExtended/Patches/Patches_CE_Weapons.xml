@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="MVO_MeleeWeapon_Cutlass"]/tools</xpath>
+    <value>
+      <tools>
+        <li Class="CombatExtended.ToolCE">
+          <label>handle</label>
+          <capacities>
+            <li>Blunt</li>
+          </capacities>
+          <power>3</power>
+          <cooldownTime>1</cooldownTime>
+          <chanceFactor>0.33</chanceFactor>
+          <armorPenetrationBlunt>0.9</armorPenetrationBlunt>
+          <linkedBodyPartsGroup>Handle</linkedBodyPartsGroup>
+        </li>
+        <li Class="CombatExtended.ToolCE">
+          <label>edge</label>
+          <capacities>
+            <li>Cut</li>
+          </capacities>
+          <power>15</power>
+          <cooldownTime>1.3</cooldownTime>
+          <armorPenetrationBlunt>0.956</armorPenetrationBlunt>
+          <armorPenetrationSharp>0.43</armorPenetrationSharp>
+          <linkedBodyPartsGroup>Edge</linkedBodyPartsGroup>
+        </li>
+      </tools>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="MVO_MeleeWeapon_Cutlass"]/statBases</xpath>
+    <value>
+      <Bulk>1.5</Bulk>
+      <MeleeCounterParryBonus>0.15</MeleeCounterParryBonus>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="MVO_MeleeWeapon_Cutlass"]/weaponTags</xpath>
+    <value>
+      <li>CE_OneHandedWeapon</li>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="MVO_MeleeWeapon_Cutlass"]</xpath>
+    <value>
+      <equippedStatOffsets>
+        <MeleeCritChance>0.1</MeleeCritChance>
+        <MeleeDodgeChance>0.15</MeleeDodgeChance>
+        <MeleeParryChance>0.15</MeleeParryChance>
+      </equippedStatOffsets>
+    </value>
+  </Operation>
+  
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="MVO_Bullet_GrapplingHook"]/projectile/speed</xpath>
+    <value>
+      <speed>50</speed>
+    </value>
+  </Operation>
+</Patch>

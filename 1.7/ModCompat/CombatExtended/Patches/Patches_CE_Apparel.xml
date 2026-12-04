@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="MVO_Apparel_GrapplingBelt"]/statBases</xpath>
+    <value>
+      <Bulk>1.5</Bulk>
+      <WornBulk>0.5</WornBulk>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="MVO_Apparel_Float"]/statBases</xpath>
+    <value>
+      <Bulk>1</Bulk>
+      <WornBulk>0.3</WornBulk>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="MVO_Apparel_SailorShirt"]/statBases</xpath>
+    <value>
+      <Bulk>0.8</Bulk>
+      <WornBulk>0.2</WornBulk>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="MVO_Apparel_SailorPants"]/statBases</xpath>
+    <value>
+      <Bulk>0.6</Bulk>
+      <WornBulk>0.2</WornBulk>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="MVO_Apparel_SailorHat"]/statBases</xpath>
+    <value>
+      <Bulk>0.2</Bulk>
+      <WornBulk>0.05</WornBulk>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="MVO_Apparel_PirateHat"]/statBases</xpath>
+    <value>
+      <Bulk>0.3</Bulk>
+      <WornBulk>0.1</WornBulk>
+    </value>
+  </Operation>
+</Patch>

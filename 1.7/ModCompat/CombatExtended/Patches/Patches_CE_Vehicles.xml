@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <Operation Class="PatchOperationRemove">
+    <xpath>Defs/ThingDef[defName="MVO_Cannonball"]</xpath>
+  </Operation>
+  
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/Vehicles.VehicleTurretDef[defName="MVO_Cannon_Turret"]/projectile</xpath>
+    <value>
+      <projectile>Bullet_CannonBall_Round</projectile>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAddModExtension">
+    <xpath>Defs/Vehicles.VehicleTurretDef[defName="MVO_Cannon_Turret"]</xpath>
+    <value>
+      <li Class="Vehicles.CETurretDataDefModExtension">
+        <ammoSet>AmmoSet_CannonBall</ammoSet>
+        <shotHeight>0.75</shotHeight>
+        <speed>40</speed>
+        <sway>0.81</sway>
+        <spread>0.6</spread>
+      </li>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationRemove">
+    <xpath>Defs/Vehicles.VehicleTurretDef[defName="MVO_Cannon_Turret"]/ammunition</xpath>
+  </Operation>
+  
+  <Operation Class="PatchOperationSetName">
+    <xpath>Defs/PrefabDef/things/MVO_Cannonball</xpath>
+    <name>Ammo_CannonBall_Round</name>
+  </Operation>
+
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/PrefabDef/things/Ammo_CannonBall_Round/stackCountRange</xpath>
+    <value>
+      <stackCountRange>5~10</stackCountRange>
+    </value>
+  </Operation>
+</Patch>
