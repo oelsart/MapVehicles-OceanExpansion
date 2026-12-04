@@ -76,7 +76,7 @@ jobs:
     
     - name: Restore Dependencies
       run: |
-        dotnet restore Source/MapVehiclesOcean/MapVehiclesOcean.slnx
+        dotnet restore Source/MapVehiclesOcean/MapVehiclesOcean.slnx -p:CIBuild=true
     
     - name: Build DLL
       run: |
