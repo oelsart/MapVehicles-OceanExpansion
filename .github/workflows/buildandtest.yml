@@ -1,0 +1,205 @@
+name: Build and Test
+
+on:
+  workflow_dispatch:
+  workflow_call:
+  push:
+    branches:
+      - '**'
+    tags-ignore:
+      - 'v*'
+
+permissions:
+  checks: write
+  contents: read
+  packages: read
+
+jobs:
+  build_and_test:
+    runs-on: ubuntu-latest
+    env:
+      WORKSHOP_MODS: |
+        2009463077  # Harmony (tests)
+        3014915404  # Vehicle Framework (build)
+        3426502333  # Vehicle Map Framework (build and tests)
+        3426502635  # Map Vehicles (tests)
+        1914064942  # Vanilla Fishing Expanded (compatibility build)
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v7
+      with:
+        submodules: true
+        fetch-depth: 0
+
+    - name: Checkout Vehicle Map Framework
+      uses: actions/checkout@v7
+      with:
+        repository: oelsart/VehicleMapFramework
+        path: VehicleMapFramework
+        submodules: true
+        fetch-depth: 0
+
+    - name: Checkout Vehicle Framework
+      uses: actions/checkout@v7
+      with:
+        repository: SmashPhil/Vehicle-Framework
+        ref: develop
+        path: Vehicle-Framework
+        submodules: true
+
+    - name: Install .NET
+      uses: actions/setup-dotnet@v6
+      with:
+        dotnet-version: 10.0.x
+
+    - name: Stage RimWorld assemblies from image
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: bash "$GITHUB_WORKSPACE/VehicleMapFramework/.github/scripts/stage-rimworld-image.sh"
+
+    - name: Build Vehicle Framework test assemblies
+      run: bash "$GITHUB_WORKSPACE/VehicleMapFramework/.github/scripts/build-vf-test-assemblies.sh"
+
+    - name: Restore Workshop cache
+      uses: actions/cache/restore@v6
+      with:
+        path: ~/Steam
+        key: steamcmd-initial
+        restore-keys: |
+          steamcmd-
+
+    - name: Download Workshop dependencies
+      run: |
+        steam_root="$HOME/Steam"
+        mkdir -p "$steam_root"
+        if [[ ! -x "$steam_root/steamcmd.sh" ]]; then
+          curl -fsSL "https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz" |
+            tar -xz -C "$steam_root"
+        fi
+        workshop_root="$steam_root/steamapps/workshop/content/294100"
+        mod_ids=()
+        while IFS= read -r line; do
+          id="${line%%#*}"
+          id="${id//[[:space:]]/}"
+          [[ -z "$id" ]] && continue
+          if [[ ! "$id" =~ ^[0-9]+$ ]]; then
+            echo "::error::Invalid Workshop ID: $id"
+            exit 1
+          fi
+          mod_ids+=("$id")
+        done <<< "$WORKSHOP_MODS"
+        if ((${#mod_ids[@]} == 0)); then
+          echo "::error::No Workshop dependencies specified"
+          exit 1
+        fi
+        bash "$GITHUB_WORKSPACE/VehicleMapFramework/.github/scripts/download-workshop-mods.sh" \
+          "$steam_root/steamcmd.sh" "$workshop_root" 294100 "${mod_ids[@]}"
+        echo "STEAM_WORKSHOP_ROOT=$workshop_root" >> "$GITHUB_ENV"
+
+    - name: Build release and test assemblies
+      run: |
+        common_args=(
+          /p:Configuration=ReleaseTesting
+          /p:CIBuild=true
+          "/p:RimWorldDirectory=$RimWorldDirectory"
+          "/p:SteamWorkshopRoot=$STEAM_WORKSHOP_ROOT"
+          "/p:VFFolder=$STEAM_WORKSHOP_ROOT/3014915404"
+          "/p:TestVFFolder=$GITHUB_WORKSPACE/Vehicle-Framework"
+        )
+        dotnet build VehicleMapFramework/Source/Test_VehicleMapFramework/Test_VehicleMapFramework.csproj "${common_args[@]}"
+        dotnet build Source/MapVehiclesOcean/MapVehiclesOcean/MapVehiclesOcean.csproj "${common_args[@]}"
+        dotnet build Source/VanillaFishingCompat/VanillaFishingCompat.csproj "${common_args[@]}"
+        dotnet build NanameWalls/Source/NANAMEWalls/NanameWalls/NanameWalls.csproj "${common_args[@]}"
+        dotnet build Source/Test_MapVehiclesOcean/Test_MapVehiclesOcean.csproj \
+          "${common_args[@]}" "/p:TestVMFFolder=$GITHUB_WORKSPACE/VehicleMapFramework"
+
+    - name: Upload release package
+      uses: actions/upload-artifact@v7
+      with:
+        name: MapVehiclesOcean
+        path: |
+          1.7
+          2022.3
+          About
+          Common/Assets.zip
+          Common/Assets.zip.fingerprint
+          Common/Assets.zip.roles
+          Common/Assets.zip.stamps
+          NanameWalls/1.7
+          DefaultSettings.xml
+          LICENSE
+          LoadFolders.xml
+
+    - name: Download packaged mod for testing
+      uses: actions/download-artifact@v8
+      with:
+        name: MapVehiclesOcean
+        path: ${{ runner.temp }}/release-mod/MapVehiclesOcean
+
+    - name: Install release mod and test dependencies
+      run: |
+        mods_dir="$RimWorldDirectory/Mods"
+        mkdir -p "$mods_dir/MapVehiclesOcean/Test/Assemblies" "$mods_dir/MapVehiclesOcean/Configs"
+        echo "LocalModsRoot=$mods_dir" >> "$GITHUB_ENV"
+        cp -a "$RUNNER_TEMP/release-mod/MapVehiclesOcean/." "$mods_dir/MapVehiclesOcean/"
+        cp -a Test/Assemblies/. "$mods_dir/MapVehiclesOcean/Test/Assemblies/"
+        cp VehicleMapFramework/Configs/UnitTestConfig.xml "$mods_dir/MapVehiclesOcean/Configs/"
+        cp -a "$STEAM_WORKSHOP_ROOT/3426502333" "$mods_dir/VehicleMapFramework"
+        mkdir -p "$mods_dir/VehicleMapFramework/Test/Assemblies"
+        cp VehicleMapFramework/Test/Assemblies/Test_VehicleMapFramework.dll \
+          "$mods_dir/VehicleMapFramework/Test/Assemblies/"
+        ln -s "$GITHUB_WORKSPACE/Vehicle-Framework" "$mods_dir/Vehicle-Framework"
+        bash "$GITHUB_WORKSPACE/VehicleMapFramework/.github/scripts/stage-workshop-mods.sh" \
+          "$STEAM_WORKSHOP_ROOT" "$mods_dir"
+        test -f "$mods_dir/MapVehiclesOcean/About/About.xml"
+        test -f "$mods_dir/MapVehiclesOcean/Test/Assemblies/Test_MapVehiclesOcean.dll"
+        test -f "$mods_dir/Vehicle-Framework/1.7/Assemblies/DevTools.dll"
+
+        config_home="${XDG_CONFIG_HOME:-$HOME/.config}"
+        config_dir="$config_home/unity3d/Ludeon Studios/RimWorld by Ludeon Studios/Config"
+        mkdir -p "$config_dir"
+        cp Test/ModsConfig.xml "$config_dir/ModsConfig.xml"
+
+    - name: Configure Linux test runsettings
+      run: |
+        cat > "$RUNNER_TEMP/release.runsettings" <<EOF
+        <?xml version="1.0" encoding="utf-8"?>
+        <RunSettings>
+          <TestRunParameters>
+            <Parameter name="DevTools.PackageId" value="OELS.MapVehicles.OceanExpansion" />
+            <Parameter name="DevTools.RimWorldExePath" value="$RimWorldDirectory/RimWorld" />
+            <Parameter name="DevTools.WindowMode" value="Headless" />
+          </TestRunParameters>
+        </RunSettings>
+        EOF
+
+    - name: Run release tests
+      id: run_release_tests
+      run: |
+        test_assemblies="$RimWorldDirectory/Mods/MapVehiclesOcean/Test/Assemblies"
+        test -f "$test_assemblies/DevTools.TestAdapter.dll"
+        dotnet test "$test_assemblies/Test_MapVehiclesOcean.dll" \
+          --TestAdapterPath:"$test_assemblies" \
+          --logger:"trx;LogFileName=release_results.trx" \
+          --logger:"console;verbosity=normal" \
+          --Settings:"$RUNNER_TEMP/release.runsettings" \
+          --Diag:"$RUNNER_TEMP/vstest-diag.log" \
+          -- RunConfiguration.TreatNoTestsAsError=true
+
+    - name: Upload release test results
+      uses: actions/upload-artifact@v7
+      if: always() && steps.run_release_tests.outcome != 'skipped'
+      with:
+        name: ReleaseTestResults
+        path: |
+          **/release_results.trx
+          ${{ runner.temp }}/vstest-diag.log
+
+    - name: Release test report
+      uses: dorny/test-reporter@v3
+      if: always() && steps.run_release_tests.outcome != 'skipped'
+      with:
+        name: Release Tests
+        path: "**/release_results.trx"
+        reporter: dotnet-trx
+
