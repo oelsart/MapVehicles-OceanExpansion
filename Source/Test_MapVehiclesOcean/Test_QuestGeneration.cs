@@ -112,9 +112,10 @@ internal sealed class Test_QuestGeneration
 				Map siteMap = null;
 				Exception generationError = null;
 				var finished = false;
+				// A synchronous long event must not wait for a window in headless mode.
 				LongEventHandler.QueueLongEvent(
 					() => siteMap = GetOrGenerateMapUtility.GetOrGenerateMap(site.Tile, site.PreferredMapSize, null),
-					"GeneratingMap", false,
+					null, false,
 					ex => { generationError = ex; finished = true; },
 					callback: () => finished = true);
 				while (!finished)
@@ -128,7 +129,7 @@ internal sealed class Test_QuestGeneration
 				{
 					finished = false;
 					LongEventHandler.QueueLongEvent(
-						() => GenerateDungeonMap(quest, siteMap), "GeneratingMap", false,
+						() => GenerateDungeonMap(quest, siteMap), null, false,
 						ex => { generationError = ex; finished = true; },
 						callback: () => finished = true);
 					while (!finished)

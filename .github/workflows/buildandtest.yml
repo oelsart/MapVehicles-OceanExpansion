@@ -172,16 +172,26 @@ jobs:
 
     - name: Run release tests
       id: run_release_tests
+      timeout-minutes: 16
       run: |
         test_assemblies="$RimWorldDirectory/Mods/MapVehiclesOcean/Test/Assemblies"
         test -f "$test_assemblies/DevTools.TestAdapter.dll"
-        dotnet test "$test_assemblies/Test_MapVehiclesOcean.dll" \
+        if timeout --signal=TERM --kill-after=30s 15m \
+          dotnet test "$test_assemblies/Test_MapVehiclesOcean.dll" \
           --TestAdapterPath:"$test_assemblies" \
           --logger:"trx;LogFileName=release_results.trx" \
           --logger:"console;verbosity=normal" \
           --Settings:"$RUNNER_TEMP/release.runsettings" \
           --Diag:"$RUNNER_TEMP/vstest-diag.log" \
-          -- RunConfiguration.TreatNoTestsAsError=true
+          -- RunConfiguration.TreatNoTestsAsError=true; then
+          exit 0
+        else
+          status=$?
+          if [[ "$status" -eq 124 ]]; then
+            echo "::error::Release tests timed out after 15 minutes."
+          fi
+          exit "$status"
+        fi
 
     - name: Upload release test results
       uses: actions/upload-artifact@v7
@@ -190,7 +200,9 @@ jobs:
         name: ReleaseTestResults
         path: |
           **/release_results.trx
-          ${{ runner.temp }}/vstest-diag.log
+          ${{ runner.temp }}/vstest-diag*.log
+          ~/.config/unity3d/Ludeon Studios/RimWorld by Ludeon Studios/Player.log
+          ~/.config/unity3d/Ludeon Studios/RimWorld by Ludeon Studios/Test.log
 
     - name: Release test report
       uses: dorny/test-reporter@v3
