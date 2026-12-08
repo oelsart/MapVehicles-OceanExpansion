@@ -43,6 +43,7 @@
 
         <li Class="QuestNode_GetPawn">
           <storeAs>asker</storeAs>
+          <mustBeFactionLeader>true</mustBeFactionLeader>
           <allowPermanentEnemyFaction>false</allowPermanentEnemyFaction>
           <hostileWeight>0.15</hostileWeight>
         </li>

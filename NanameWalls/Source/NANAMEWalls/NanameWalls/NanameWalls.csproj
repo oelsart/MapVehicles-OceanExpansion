@@ -6,6 +6,8 @@
     <ImplicitUsings>true</ImplicitUsings>
     <OutDir>..\..\..\1.7\Assemblies</OutDir>
     <GenerateDependencyFile>false</GenerateDependencyFile>
+    <Configurations>Debug;Release;ReleaseTesting</Configurations>
+    <Platforms>AnyCPU</Platforms>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Krafs.Rimworld.Ref" Version="1.7.5013-unstable" />

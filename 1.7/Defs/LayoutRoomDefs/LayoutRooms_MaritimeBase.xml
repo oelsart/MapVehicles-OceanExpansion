@@ -16,7 +16,7 @@
     <defName>MVO_MaritimeBaseStorage</defName>
     <fillEdges>
       <AncientDisplayBank>
-        <groupsPerTenEdgeCells>5~8</groupsPerTenEdgeCells>
+        <groupsPerTenEdgeCells>1~3</groupsPerTenEdgeCells>
         <groupCountRange>4~5</groupCountRange>
       </AncientDisplayBank>
     </fillEdges>
@@ -85,7 +85,7 @@
     <fillEdges>
       <AnimalBed>
         <stuff>Cloth</stuff>
-        <groupsPerTenEdgeCells>3~5</groupsPerTenEdgeCells>
+        <groupsPerTenEdgeCells>1~2</groupsPerTenEdgeCells>
       </AnimalBed>
     </fillEdges>
     <parts>

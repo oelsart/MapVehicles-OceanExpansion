@@ -5,10 +5,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>MapVehiclesOcean.Test</RootNamespace>
     <OutDir>..\..\Test\Assemblies\</OutDir>
-    <Configurations>Dev</Configurations>
-  </PropertyGroup>
-
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Dev|AnyCPU'">
+    <Configurations>Dev;ReleaseTesting</Configurations>
+    <Platforms>AnyCPU</Platforms>
     <DebugType>full</DebugType>
     <Optimize>True</Optimize>
     <DefineConstants>UNITY_ASSERTIONS</DefineConstants>
@@ -47,6 +45,9 @@
       <HintPath>..\..\..\Vehicle-Framework\1.7\Assemblies\DevTools.dll</HintPath>
       <Private>False</Private>
     </Reference>
+    <Reference Include="DevTools.TestAdapter">
+      <HintPath>..\..\..\Vehicle-Framework\1.7\Assemblies\DevTools.TestAdapter.dll</HintPath>
+    </Reference>
     <Reference Include="SmashTools">
       <HintPath>..\..\..\Vehicle-Framework\1.7\Assemblies\SmashTools.dll</HintPath>
       <Private>False</Private>
@@ -62,7 +63,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Krafs.Rimworld.Ref" Version="1.7.5005-unstable" />
+    <PackageReference Include="Krafs.Rimworld.Ref" Version="1.7.*" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.11.0" />
   </ItemGroup>
 </Project>

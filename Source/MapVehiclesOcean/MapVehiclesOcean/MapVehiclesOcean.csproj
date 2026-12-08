@@ -8,7 +8,7 @@
     <GenerateDependencyFile>false</GenerateDependencyFile>
     <DebugType>embedded</DebugType>
     <DebugSymbols>true</DebugSymbols>
-    <Configurations>Debug;Release;Dev</Configurations>
+    <Configurations>Debug;Release;Dev;ReleaseTesting</Configurations>
     <Platforms>AnyCPU</Platforms>
     <RootNamespace>MapVehiclesOcean</RootNamespace>
   </PropertyGroup>

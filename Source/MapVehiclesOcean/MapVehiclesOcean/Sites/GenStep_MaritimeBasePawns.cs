@@ -27,7 +27,7 @@ public class GenStep_MaritimeBasePawns : GenStep
       faction = faction,
       inhabitants = true,
       generateFightersOnly = true,
-      seed = seed,
+      seed = pawnGroupKindDef2 == PawnGroupKindDefOf.Trader ? null : seed,
       points = points
     };
     return parms;

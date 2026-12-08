@@ -8,7 +8,8 @@
     ".NETCoreApp,Version=v10.0": {
       "Test_MapVehiclesOcean/1.0.0": {
         "dependencies": {
-          "Microsoft.NET.Test.Sdk": "18.11.0"
+          "Microsoft.NET.Test.Sdk": "18.11.0",
+          "DevTools.TestAdapter": "1.0.0.0"
         },
         "runtime": {
           "Test_MapVehiclesOcean.dll": {}
@@ -352,6 +353,22 @@
             "localPath": "zh-Hant/Microsoft.VisualStudio.TestPlatform.Common.resources.dll"
           }
         }
+      },
+      "DevTools.TestAdapter/1.0.0.0": {
+        "runtime": {
+          "DevTools.TestAdapter.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "Mono.Cecil/0.11.6.0": {
+        "runtime": {
+          "Mono.Cecil.dll": {
+            "assemblyVersion": "0.11.6.0",
+            "fileVersion": "0.11.6.0"
+          }
+        }
       }
     }
   },
@@ -395,6 +412,16 @@
       "sha512": "sha512-AKjwKpyRBwoQFQmpcchtoYlfJEBlaY/40uxBRi+qXP4NR7xT8t+XTJtOyEyumfvfJcH5pASs75LwNdXYRr4XNA==",
       "path": "microsoft.testplatform.testhost/18.11.0",
       "hashPath": "microsoft.testplatform.testhost.18.11.0.nupkg.sha512"
+    },
+    "DevTools.TestAdapter/1.0.0.0": {
+      "type": "reference",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Mono.Cecil/0.11.6.0": {
+      "type": "reference",
+      "serviceable": false,
+      "sha512": ""
     }
   }
 }

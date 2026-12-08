@@ -3,6 +3,7 @@
     <BuildType Name="Debug" />
     <BuildType Name="Dev" />
     <BuildType Name="Release" />
+    <BuildType Name="ReleaseTesting" />
   </Configurations>
   <Project Path="../../../VehicleMapFramework/Source/Test_NUnit/Test_NUnit.csproj">
     <Build Solution="Debug|*" Project="false" />
