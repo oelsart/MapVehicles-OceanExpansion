@@ -6,88 +6,111 @@ on:
     tags:
       - 'v*'
 
-jobs:        
-  build:
-    runs-on: windows-latest
-    
+permissions:
+  checks: write
+  contents: read
+  packages: read
+
+jobs:
+  build_and_test:
+    runs-on: ubuntu-latest
     env:
-      Solution_Name: VehicleMapFramework
-      WorkshopMods: |
-        3014915404  # Vehicle Framework
-        3426502333  # Vehicle Map Framework
-        1914064942  # Vanilla Fishing Expanded
-      
+      WORKSHOP_MODS: |
+        2009463077  # Harmony (tests)
+        3014915404  # Vehicle Framework (build)
+        3426502333  # Vehicle Map Framework (build and tests)
+        3426502635  # Map Vehicles (tests)
+        1914064942  # Vanilla Fishing Expanded (compatibility build)
     steps:
     - name: Checkout
       uses: actions/checkout@v7
       with:
         submodules: true
         fetch-depth: 0
-        
-    - name: Restore Cache
-      id: cache-steam
-      uses: actions/cache/restore@v6
+
+    - name: Checkout Vehicle Map Framework
+      uses: actions/checkout@v7
       with:
-        path: ./Steam
-        key: steamcmd-initial
-        restore-keys: |
-          steamcmd-
-        enableCrossOsArchive: true
-        
-    - name: Install SteamCMD
-      if: steps.cache-steam.outputs.cache-hit != 'true'
-      shell: powershell
-      run: |
-        [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-        New-Item -ItemType Directory -Force -Path "Steam"
-        cd Steam
-        Invoke-WebRequest -Uri "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile "steamcmd.zip"
-        Expand-Archive -Path "steamcmd.zip" -DestinationPath "."
-        Remove-Item "steamcmd.zip"
-        
-    - name: Download Workshop Mods
-      shell: powershell
-      run: |
-        $modIds = @"
-        ${{ env.WorkshopMods }}
-        "@ -split "`n" | ForEach-Object { $_.Split('#')[0].Trim() } | Where-Object { $_ -ne "" }
-        
-        $scriptPath = "steam_script.txt"
-        $commands = @("login anonymous")
-        foreach ($id in $modIds) {
-            $commands += "workshop_download_item 294100 $id validate"
-        }
-        $commands += "quit"
-        $commands | Out-File -FilePath $scriptPath -Encoding ascii
-        
-        & "./Steam/steamcmd.exe" +runscript "../steam_script.txt"
-        
-        $LastExitCode = 0        
-        if (Test-Path "Steam/steamapps/workshop/content/294100") {
-            Write-Host "Workshop content verified."
-        } else {
-            exit 1
-        }
-    
+        repository: oelsart/VehicleMapFramework
+        path: VehicleMapFramework
+        submodules: true
+        fetch-depth: 0
+
+    - name: Checkout Vehicle Framework
+      uses: actions/checkout@v7
+      with:
+        repository: SmashPhil/Vehicle-Framework
+        ref: develop
+        path: Vehicle-Framework
+        submodules: true
+
     - name: Install .NET
       uses: actions/setup-dotnet@v6
       with:
-        dotnet-version: 9.0.x
-    
-    - name: Restore Dependencies
+        dotnet-version: 10.0.x
+
+    - name: Stage RimWorld assemblies from image
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: bash "$GITHUB_WORKSPACE/VehicleMapFramework/.github/scripts/stage-rimworld-image.sh"
+
+    - name: Build Vehicle Framework test assemblies
+      run: bash "$GITHUB_WORKSPACE/VehicleMapFramework/.github/scripts/build-vf-test-assemblies.sh"
+
+    - name: Restore Workshop cache
+      uses: actions/cache/restore@v6
+      with:
+        path: ~/Steam
+        key: steamcmd-initial
+        restore-keys: |
+          steamcmd-
+
+    - name: Download Workshop dependencies
       run: |
-        dotnet restore Source/MapVehiclesOcean/MapVehiclesOcean/MapVehiclesOcean.csproj /p:CIBuild=true
-        dotnet restore Source/VanillaFishingCompat/VanillaFishingCompat.csproj /p:CIBuild=true
-        dotnet restore NanameWalls/Source/NANAMEWalls/NanameWalls/NanameWalls.csproj /p:CIBuild=true
-    
-    - name: Build DLL
+        steam_root="$HOME/Steam"
+        mkdir -p "$steam_root"
+        if [[ ! -x "$steam_root/steamcmd.sh" ]]; then
+          curl -fsSL "https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz" |
+            tar -xz -C "$steam_root"
+        fi
+        workshop_root="$steam_root/steamapps/workshop/content/294100"
+        mod_ids=()
+        while IFS= read -r line; do
+          id="${line%%#*}"
+          id="${id//[[:space:]]/}"
+          [[ -z "$id" ]] && continue
+          if [[ ! "$id" =~ ^[0-9]+$ ]]; then
+            echo "::error::Invalid Workshop ID: $id"
+            exit 1
+          fi
+          mod_ids+=("$id")
+        done <<< "$WORKSHOP_MODS"
+        if ((${#mod_ids[@]} == 0)); then
+          echo "::error::No Workshop dependencies specified"
+          exit 1
+        fi
+        bash "$GITHUB_WORKSPACE/VehicleMapFramework/.github/scripts/download-workshop-mods.sh" \
+          "$steam_root/steamcmd.sh" "$workshop_root" 294100 "${mod_ids[@]}"
+        echo "STEAM_WORKSHOP_ROOT=$workshop_root" >> "$GITHUB_ENV"
+
+    - name: Build release and test assemblies
       run: |
-        $workshopRoot = "$pwd/Steam/steamapps/workshop/content/294100"
-        dotnet build Source/MapVehiclesOcean/MapVehiclesOcean/MapVehiclesOcean.csproj --configuration Release --no-restore /p:CIBuild=true /p:SteamWorkshopRoot=$workshopRoot
-        dotnet build Source/VanillaFishingCompat/VanillaFishingCompat.csproj --configuration Release --no-restore /p:CIBuild=true /p:SteamWorkshopRoot=$workshopRoot
-        dotnet build NanameWalls/Source/NANAMEWalls/NanameWalls/NanameWalls.csproj --configuration Release --no-restore /p:CIBuild=true /p:SteamWorkshopRoot=$workshopRoot
-    
-    - name: Upload build artifacts
+        common_args=(
+          /p:Configuration=ReleaseTesting
+          /p:CIBuild=true
+          "/p:RimWorldDirectory=$RimWorldDirectory"
+          "/p:SteamWorkshopRoot=$STEAM_WORKSHOP_ROOT"
+          "/p:VFFolder=$STEAM_WORKSHOP_ROOT/3014915404"
+          "/p:TestVFFolder=$GITHUB_WORKSPACE/Vehicle-Framework"
+        )
+        dotnet build VehicleMapFramework/Source/Test_VehicleMapFramework/Test_VehicleMapFramework.csproj "${common_args[@]}"
+        dotnet build Source/MapVehiclesOcean/MapVehiclesOcean/MapVehiclesOcean.csproj "${common_args[@]}"
+        dotnet build Source/VanillaFishingCompat/VanillaFishingCompat.csproj "${common_args[@]}"
+        dotnet build NanameWalls/Source/NANAMEWalls/NanameWalls/NanameWalls.csproj "${common_args[@]}"
+        dotnet build Source/Test_MapVehiclesOcean/Test_MapVehiclesOcean.csproj \
+          "${common_args[@]}" "/p:TestVMFFolder=$GITHUB_WORKSPACE/VehicleMapFramework"
+
+    - name: Upload release package
       uses: actions/upload-artifact@v7
       with:
         name: MapVehiclesOcean
@@ -103,10 +126,84 @@ jobs:
           DefaultSettings.xml
           LICENSE
           LoadFolders.xml
-    
+
+    - name: Download packaged mod for testing
+      uses: actions/download-artifact@v8
+      with:
+        name: MapVehiclesOcean
+        path: ${{ runner.temp }}/release-mod/MapVehiclesOcean
+
+    - name: Install release mod and test dependencies
+      run: |
+        mods_dir="$RimWorldDirectory/Mods"
+        mkdir -p "$mods_dir/MapVehiclesOcean/Test/Assemblies" "$mods_dir/MapVehiclesOcean/Configs"
+        echo "LocalModsRoot=$mods_dir" >> "$GITHUB_ENV"
+        cp -a "$RUNNER_TEMP/release-mod/MapVehiclesOcean/." "$mods_dir/MapVehiclesOcean/"
+        cp -a Test/Assemblies/. "$mods_dir/MapVehiclesOcean/Test/Assemblies/"
+        cp VehicleMapFramework/Configs/UnitTestConfig.xml "$mods_dir/MapVehiclesOcean/Configs/"
+        cp -a "$STEAM_WORKSHOP_ROOT/3426502333" "$mods_dir/VehicleMapFramework"
+        mkdir -p "$mods_dir/VehicleMapFramework/Test/Assemblies"
+        cp VehicleMapFramework/Test/Assemblies/Test_VehicleMapFramework.dll \
+          "$mods_dir/VehicleMapFramework/Test/Assemblies/"
+        ln -s "$GITHUB_WORKSPACE/Vehicle-Framework" "$mods_dir/Vehicle-Framework"
+        bash "$GITHUB_WORKSPACE/VehicleMapFramework/.github/scripts/stage-workshop-mods.sh" \
+          "$STEAM_WORKSHOP_ROOT" "$mods_dir"
+        test -f "$mods_dir/MapVehiclesOcean/About/About.xml"
+        test -f "$mods_dir/MapVehiclesOcean/Test/Assemblies/Test_MapVehiclesOcean.dll"
+        test -f "$mods_dir/Vehicle-Framework/1.7/Assemblies/DevTools.dll"
+
+        config_home="${XDG_CONFIG_HOME:-$HOME/.config}"
+        config_dir="$config_home/unity3d/Ludeon Studios/RimWorld by Ludeon Studios/Config"
+        mkdir -p "$config_dir"
+        cp Test/ModsConfig.xml "$config_dir/ModsConfig.xml"
+
+    - name: Configure Linux test runsettings
+      run: |
+        cat > "$RUNNER_TEMP/release.runsettings" <<EOF
+        <?xml version="1.0" encoding="utf-8"?>
+        <RunSettings>
+          <TestRunParameters>
+            <Parameter name="DevTools.PackageId" value="OELS.MapVehicles.OceanExpansion" />
+            <Parameter name="DevTools.RimWorldExePath" value="$RimWorldDirectory/RimWorld" />
+            <Parameter name="DevTools.WindowMode" value="Headless" />
+          </TestRunParameters>
+        </RunSettings>
+        EOF
+
+    - name: Run release tests
+      id: run_release_tests
+      run: |
+        test_assemblies="$RimWorldDirectory/Mods/MapVehiclesOcean/Test/Assemblies"
+        test -f "$test_assemblies/DevTools.TestAdapter.dll"
+        dotnet test "$test_assemblies/Test_MapVehiclesOcean.dll" \
+          --TestAdapterPath:"$test_assemblies" \
+          --logger:"trx;LogFileName=release_results.trx" \
+          --logger:"console;verbosity=normal" \
+          --Settings:"$RUNNER_TEMP/release.runsettings" \
+          --Diag:"$RUNNER_TEMP/vstest-diag.log" \
+          -- RunConfiguration.TreatNoTestsAsError=true
+
+    - name: Upload release test results
+      uses: actions/upload-artifact@v7
+      if: always() && steps.run_release_tests.outcome != 'skipped'
+      with:
+        name: ReleaseTestResults
+        path: |
+          **/release_results.trx
+          ${{ runner.temp }}/vstest-diag.log
+
+    - name: Release test report
+      uses: dorny/test-reporter@v3
+      if: always() && steps.run_release_tests.outcome != 'skipped'
+      with:
+        name: Release Tests
+        path: "**/release_results.trx"
+        reporter: dotnet-trx
+
   deploy:
     runs-on: ubuntu-latest
-    needs: build
+    needs: build_and_test
+    if: github.event_name == 'push'
     environment: Steam
     steps:
     - name: Download build artifacts
@@ -120,11 +217,11 @@ jobs:
         sudo mkdir -p /etc/docker
         echo '{"seccomp-profile": "unconfined"}' | sudo tee /etc/docker/daemon.json
         sudo systemctl restart docker
-    
+
     - name: Deploy
       uses: m00nl1ght-dev/steam-workshop-deploy@v4
       with:
-        username: ${{ secrets.STEAM_USERNAME }}          
+        username: ${{ secrets.STEAM_USERNAME }}
         configVdf: ${{ secrets.STEAM_CONFIG_VDF }}
         path: MapVehiclesOcean
         appId: 294100

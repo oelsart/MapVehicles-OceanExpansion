@@ -12,6 +12,8 @@
     <DefineConstants>UNITY_ASSERTIONS</DefineConstants>
     <DebugSymbols>true</DebugSymbols>
     <RunSettingsFilePath>..\..\.runsettings</RunSettingsFilePath>
+    <TestVFFolder Condition="'$(TestVFFolder)' == ''">..\..\..\Vehicle-Framework</TestVFFolder>
+    <TestVMFFolder Condition="'$(TestVMFFolder)' == ''">..\..\..\VehicleMapFramework</TestVMFFolder>
   </PropertyGroup>
 
   <ItemGroup>
@@ -31,33 +33,33 @@
 
   <ItemGroup Condition="'$(CIBuild)' == 'true'">
     <Reference Include="Test_VehicleMapFramework">
-      <HintPath>$(SteamWorkshopRoot)\3528683767\Test\Assemblies\Test_VehicleMapFramework.dll</HintPath>
+      <HintPath>$(TestVMFFolder)\Test\Assemblies\Test_VehicleMapFramework.dll</HintPath>
       <Private>False</Private>
     </Reference>
     <Reference Include="VehicleMapFramework">
-      <HintPath>$(SteamWorkshopRoot)\3528683767\1.6\Assemblies\Test_VehicleMapFramework.dll</HintPath>
+      <HintPath>$(SteamWorkshopRoot)\3426502333\1.7\Assemblies\VehicleMapFramework.dll</HintPath>
       <Private>False</Private>
     </Reference>
   </ItemGroup>
 
   <ItemGroup>
     <Reference Include="DevTools">
-      <HintPath>..\..\..\Vehicle-Framework\1.7\Assemblies\DevTools.dll</HintPath>
+      <HintPath>$(TestVFFolder)\1.7\Assemblies\DevTools.dll</HintPath>
       <Private>False</Private>
     </Reference>
     <Reference Include="DevTools.TestAdapter">
-      <HintPath>..\..\..\Vehicle-Framework\1.7\Assemblies\DevTools.TestAdapter.dll</HintPath>
+      <HintPath>$(TestVFFolder)\1.7\Assemblies\DevTools.TestAdapter.dll</HintPath>
     </Reference>
     <Reference Include="SmashTools">
-      <HintPath>..\..\..\Vehicle-Framework\1.7\Assemblies\SmashTools.dll</HintPath>
+      <HintPath>$(TestVFFolder)\1.7\Assemblies\SmashTools.dll</HintPath>
       <Private>False</Private>
     </Reference>
     <Reference Include="Test_Vehicles">
-      <HintPath>..\..\..\Vehicle-Framework\1.7\Assemblies\Test_Vehicles.dll</HintPath>
+      <HintPath>$(TestVFFolder)\1.7\Assemblies\Test_Vehicles.dll</HintPath>
       <Private>False</Private>
     </Reference>
     <Reference Include="Vehicles">
-      <HintPath>..\..\..\Vehicle-Framework\1.7\Assemblies\Vehicles.dll</HintPath>
+      <HintPath>$(TestVFFolder)\1.7\Assemblies\Vehicles.dll</HintPath>
       <Private>False</Private>
     </Reference>
   </ItemGroup>

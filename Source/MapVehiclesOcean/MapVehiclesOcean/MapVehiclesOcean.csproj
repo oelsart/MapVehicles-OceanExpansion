@@ -60,6 +60,21 @@
   </PropertyGroup>
   
   <Target Name="UpdateVersion" AfterTargets="PostBuildEvent" Condition="'$(SkipPostBuild)' != 'true'">
-    <Exec Command="powershell.exe -ExecutionPolicy Bypass -File &quot;$(ProjectDir)UpdateAboutXmlVersion.ps1&quot; -AboutXmlPath &quot;$(AboutFolderPath)/About.xml&quot; -BuiltDllPath &quot;$(TargetPath)&quot;"/>
+    <GetAssemblyIdentity AssemblyFiles="$(TargetPath)">
+      <Output TaskParameter="Assemblies" ItemName="_BuiltAssemblyIdentity" />
+    </GetAssemblyIdentity>
+    <PropertyGroup>
+      <_BuiltAssemblyVersion>@(_BuiltAssemblyIdentity->'%(Version)')</_BuiltAssemblyVersion>
+      <_AboutModVersion>$([System.Version]::Parse('$(_BuiltAssemblyVersion)').ToString(3))</_AboutModVersion>
+      <_AboutXmlPath>$([System.IO.Path]::GetFullPath('$(AboutFolderPath)/About.xml', '$(MSBuildProjectDirectory)'))</_AboutXmlPath>
+    </PropertyGroup>
+    <XmlPeek XmlInputPath="$(_AboutXmlPath)" Query="/ModMetaData[modVersion]">
+      <Output TaskParameter="Result" ItemName="_AboutVersionNode" />
+    </XmlPeek>
+    <Error Condition="'@(_AboutVersionNode->Count())' != '1'" Text="modVersion not found in $(_AboutXmlPath)" />
+    <XmlPoke XmlInputPath="$(_AboutXmlPath)"
+             Query="/ModMetaData/modVersion"
+             Value="$(_AboutModVersion)" />
+    <Message Text="MapVehiclesOcean: $(_AboutModVersion)" Importance="high" />
   </Target>
 </Project>
