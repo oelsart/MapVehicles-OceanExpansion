@@ -122,9 +122,6 @@ jobs:
           2022.3
           About
           Common/Assets.zip
-          Common/Assets.zip.fingerprint
-          Common/Assets.zip.roles
-          Common/Assets.zip.stamps
           NanameWalls/1.7
           DefaultSettings.xml
           LICENSE

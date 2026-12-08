@@ -28,6 +28,13 @@
     <ProjectReference Include="..\MapVehiclesOcean\MapVehiclesOcean\MapVehiclesOcean.csproj" />
     <Reference Include="$(SteamWorkshopRoot)\1914064942\1.6NotOdyssey\Assemblies\VCE-Fishing.dll" />
   </ItemGroup>
+
+  <ItemGroup Condition="'$(CIBuild)' == 'true'">
+    <Reference Include="VehicleMapFramework">
+      <HintPath>$(SteamWorkshopRoot)\3426502333\1.7\Assemblies\VehicleMapFramework.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+  </ItemGroup>
   
   <PropertyGroup>
     <VFFolder Condition="'$(CIBuild)' == 'true'">$(SteamWorkshopRoot)\3014915404</VFFolder>
