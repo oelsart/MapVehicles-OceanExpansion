@@ -82,6 +82,8 @@ public class MapVehiclesOcean : Mod
     listing_Standard.Begin(inRect);
     listing_Standard.SliderLabeled("MVO_HiddenIslandChance".Translate(), null, null,
       ref Settings.hiddenIslandChance, 0f, 0.1f, decimalPlaces: 3);
+    listing_Standard.SliderLabeled("MVO_HiddenIslandDiscoveryChance".Translate(), null, null,
+      ref Settings.hiddenIslandDiscoveryChance, 0f, 1f, decimalPlaces: 2);
     listing_Standard.End();
 
     var bottomRight = inRect.BottomPartPixels(30f).RightPartPixels(30f);

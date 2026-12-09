@@ -2,5 +2,6 @@
 <LaunguageData>
 
   <MVO_HiddenIslandChance>Generation chance for hidden islands.</MVO_HiddenIslandChance>
+  <MVO_HiddenIslandDiscoveryChance>Chance to try discovering a hidden island.</MVO_HiddenIslandDiscoveryChance>
 
 </LaunguageData>

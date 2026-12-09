@@ -1,4 +1,5 @@
-﻿using RimWorld;
+﻿using System.Globalization;
+using RimWorld;
 using RimWorld.Planet;
 using RimWorld.QuestGen;
 using Verse;
@@ -16,7 +17,7 @@ public class CompCrowsNest : CompScanner
     slate.Set("worker", worker);
     slate.Set("points", StorytellerUtility.DefaultThreatPointsNow(parent.Map));
 
-    if (!TryFindIsland(slate))
+    if (!Rand.Chance(MapVehiclesOcean.Mod.Settings.hiddenIslandDiscoveryChance) || !TryFindIsland(slate))
       FindQuest(slate, Props.questWeights.RandomElementByWeight(q => q.weight).quest);
   }
 
@@ -102,7 +103,7 @@ public class CompCrowsNest : CompScanner
 	  {
 		  text += $"{"MVO_UserLookoutAbility".Translate().RawText}: {lastUserSpeed.ToStringPercent()}\n" +
 		          $"{"MVO_LookoutAverageInterval".Translate().RawText}: " +
-		          $"{"PeriodDays".Translate((Props.scanFindMtbDays / lastUserSpeed).ToString("F1")).RawText}\n";
+		          $"{"PeriodDays".Translate((Props.scanFindMtbDays / lastUserSpeed).ToString("F1", CultureInfo.InvariantCulture)).RawText}\n";
 	  }
 
 	  return text + $"{"MVO_LookoutProgressToGuaranteedFind".Translate().RawText}: " +

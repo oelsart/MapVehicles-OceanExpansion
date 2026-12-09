@@ -2,5 +2,6 @@
 <LanguageData>
   
   <MVO_HiddenIslandChance>隠された島の生成確率.</MVO_HiddenIslandChance>
+  <MVO_HiddenIslandDiscoveryChance>隠された島の発見を試みる確率.</MVO_HiddenIslandDiscoveryChance>
   
 </LanguageData>
