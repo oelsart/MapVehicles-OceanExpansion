@@ -111,6 +111,7 @@ public static class Patch_MapGenerator_GenerateMap
   public static void Prefix(MapParent parent, ref MapGeneratorDef mapGenerator)
   {
 	  if (parent is { Tile.Tile.WaterCovered: true } &&
+	      (parent.Biome == BiomeDefOf.Ocean || parent.Biome == BiomeDefOf.Lake) &&
 	      (mapGenerator == MapGeneratorDefOf.Encounter || mapGenerator == MapGeneratorDefOf.Base_Player))
 		  mapGenerator = MVO_DefOf.MVO_MapGeneratorSea;
   }
