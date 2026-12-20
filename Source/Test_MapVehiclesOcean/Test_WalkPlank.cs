@@ -19,10 +19,11 @@ internal sealed class Test_WalkPlank
 	[SetUp]
 	public void SetUp()
 	{
-		Group = CreateBasicMapVehicleGroup(new VehicleGroup.MockSettings
+		Group = CreateBasicMapVehicleGroup(new MapVehicleGroup.MockSettings
 		{
 			size = new IntVec2(4, 8),
-			passengers = 4
+			passengers = 4,
+			disableThread = false
 		});
 
 		var vehicle = Group.vehicle;
