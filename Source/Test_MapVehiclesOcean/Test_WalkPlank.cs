@@ -14,7 +14,7 @@ namespace MapVehiclesOcean.Test;
 [TestFixture(TestType.Playing)]
 internal sealed class Test_WalkPlank
 {
-	public VehicleGroup Group { get; set; }
+	public MapVehicleGroup Group { get; set; }
 	
 	[SetUp]
 	public void SetUp()
@@ -25,12 +25,17 @@ internal sealed class Test_WalkPlank
 			passengers = 4
 		});
 
-		var vehicle = (VehiclePawnWithMap)Group.vehicle;
+		var vehicle = Group.vehicle;
 		TestUtils.ForceSpawn(vehicle);
 		var gangplank = DefDatabase<ThingDef>.GetNamed("MVO_Gangplank");
 		Assert.IsNotNull(gangplank);
 		GenSpawn.Spawn(gangplank, new IntVec3(1, 0, 2), vehicle.VehicleMap, Rot4.West);
-		Group.SpawnPawns();
+		var map = Find.CurrentMap;
+		foreach (var pawn in Group.pawns)
+		{
+			GenSpawn.Spawn(pawn, CellFinder.RandomSpawnCellForPawnNear(map.Center, map), map, Rot4.North);
+			Assert.IsTrue(pawn.Spawned);
+		}
 	}
 
 	[TearDown]

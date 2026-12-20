@@ -2,6 +2,7 @@
 using SmashTools;
 using UnityEngine.Assertions;
 using VehicleMapFramework;
+using VehicleMapFramework.Test;
 using Vehicles.Tests;
 using Verse;
 
@@ -10,8 +11,8 @@ namespace MapVehiclesOcean.Test;
 [TestFixture(TestType.Playing)]
 internal sealed class Test_CompGangplank
 {
-	public VehicleGroup Group1 { get; set; }
-	public VehicleGroup Group2 { get; set; }
+	public MapVehicleGroup Group1 { get; set; }
+	public MapVehicleGroup Group2 { get; set; }
 
 	[SetUp]
 	public void SetUp()
@@ -27,8 +28,8 @@ internal sealed class Test_CompGangplank
 			passengers = 0
 		});
 
-		var vehicle1 = (VehiclePawnWithMap)Group1.vehicle;
-		var vehicle2 = (VehiclePawnWithMap)Group2.vehicle;
+		var vehicle1 = Group1.vehicle;
+		var vehicle2 = Group2.vehicle;
 
 		GenSpawn.Spawn(vehicle1, new IntVec3(20, 0, 20), Find.CurrentMap);
 		GenSpawn.Spawn(vehicle2, new IntVec3(25, 0, 20), Find.CurrentMap);
@@ -46,7 +47,7 @@ internal sealed class Test_CompGangplank
 	[Test]
 	public void Test_Gangplank_RegisterAndDisconnect_OnDeSpawn()
 	{
-		var crawler1 = (VehiclePawnWithMap)Group1.vehicle;
+		var crawler1 = Group1.vehicle;
 		var gangplankDef = DefDatabase<ThingDef>.GetNamed("MVO_Gangplank");
 		Assert.IsNotNull(gangplankDef);
 
@@ -80,8 +81,8 @@ internal sealed class Test_CompGangplank
 	[Test]
 	public void Test_Gangplank_Disconnect_OnVehicleMove()
 	{
-		var vehicle1 = (VehiclePawnWithMap)Group1.vehicle;
-		var vehicle2 = (VehiclePawnWithMap)Group2.vehicle;
+		var vehicle1 = Group1.vehicle;
+		var vehicle2 = Group2.vehicle;
 		var gangplankDef = DefDatabase<ThingDef>.GetNamed("MVO_Gangplank");
 		Assert.IsNotNull(gangplankDef);
 
@@ -114,8 +115,8 @@ internal sealed class Test_CompGangplank
 	[Test]
 	public void Test_Gangplank_Disconnect_OnVehicleRotate()
 	{
-		var vehicle1 = (VehiclePawnWithMap)Group1.vehicle;
-		var vehicle2 = (VehiclePawnWithMap)Group2.vehicle;
+		var vehicle1 = Group1.vehicle;
+		var vehicle2 = Group2.vehicle;
 		var gangplankDef = DefDatabase<ThingDef>.GetNamed("MVO_Gangplank");
 		Assert.IsNotNull(gangplankDef);
 
